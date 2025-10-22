@@ -1,5 +1,5 @@
 .button-area {
-    width: 100%;
+    width: 90%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -7,13 +7,14 @@
 
 .button-area button {
     font-family: 'Choko';
-    font-size: 35px;
+    font-size: 30px;
     font-weight: 500;
     border-radius: 28px;
     border: 0;
     padding: 18px 22px;
     background-color: #fff;
     color: #b71c1c;
+    max-width: 200px;
 }
 
 #shadow:hover {

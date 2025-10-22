@@ -1,4 +1,4 @@
-main {
+.main-grammar-game {
     width: 100%;
     height: 100vh;
     display: flex;
@@ -6,7 +6,7 @@ main {
     background-color: #b71c1c;
 }
 
-main h1 {
+.main-grammar-game  h1 {
     font-family: 'Choko';
     width: 80%;
     font-weight: 500;

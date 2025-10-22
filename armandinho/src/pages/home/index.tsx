@@ -8,10 +8,10 @@ import redirect from '../../services/redirectService'
 
 export default function Home() {
     return (
-        <main>
+        <main className='main-home'>
             <Backgroud red={true}/>
             <Container >
-                <h1>Armandinho e seus Amiguinhos</h1>
+                <h1 className='h1-home'>Armandinho e seus Amiguinhos</h1>
                 <img className='hero' src={hero}/>
                 <Button action={() => redirect('/games-hub')} text='Começar' />
 

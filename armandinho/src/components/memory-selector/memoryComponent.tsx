@@ -8,11 +8,11 @@ import redirect from '../../services/redirectService'
 
 export default function MemoryComponent() {
     return (
-        <main>
+        <main className='main-memory-selector'>
             <Background red={true} image={contas}/>
 
             <Container>
-                <div className="titles" >
+                <div className="titles-memory-selector" >
                     <h1>Jogo da memória!</h1>
                     <h2>Vamos ajudar Armandinho juntando os pares!</h2>
                 </div>

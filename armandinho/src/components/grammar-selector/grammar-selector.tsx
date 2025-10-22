@@ -7,7 +7,7 @@ import redirect from '../../services/redirectService'
 
 export default function GrammarComponent() {
     return (
-        <main>
+        <main className='main-grammar-selector'>
             <Background red={false} />
 
             <Container>

@@ -8,11 +8,11 @@ import redirect from "../../services/redirectService";
 
 export default function MathSelector() {
     return (
-        <main>
+        <main className="main-math-selector">
             <Background red={true} image={contas} />
 
             <Container>
-                <div className="titles" >
+                <div className="titles-math-selector" >
                     <h1>Brincando com números!</h1>
                     <h2>Vamos juntos bricar com a magia dos números</h2>
                 </div>
