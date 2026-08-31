@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("grammar-game")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://10.0.0.104:5173")
 public class GrammarGameController {
 
     private final GrammarGameService grammarGameService;

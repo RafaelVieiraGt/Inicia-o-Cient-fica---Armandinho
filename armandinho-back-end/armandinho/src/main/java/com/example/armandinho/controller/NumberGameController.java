@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("number-game")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://10.0.0.104:5173")
 public class NumberGameController {
 
     private final NumberGameService numberGameService;

@@ -6,6 +6,7 @@ import get from '../../services/apiService'
 import shuffleInPlace from '../../utils/arrayUtils'
 import ModalComponent from '../shared/modal/modal'
 import { SpeakerService } from '../../services/speakerService'
+import Header from '../Header/header'
 
 export default function GrammarGame() {
     const url: string = 'grammar-game/generate/grammar-game';
@@ -88,21 +89,24 @@ export default function GrammarGame() {
     }
 
     return (
-        <main className='main-grammar-game'>
-            {showModal ? (
-                <ModalComponent onClose={() => toggleModal() } title={modalTitle} subTitle={modalSubtitle}></ModalComponent>
-            ): (<div></div>)}
-            <h1>Ajude Armandinho a escolher a palavra correta!</h1>
+        <div>
+            <Header />
+            <main className='main-grammar-game'>
+                {showModal ? (
+                    <ModalComponent onClose={() => toggleModal()} title={modalTitle} subTitle={modalSubtitle}></ModalComponent>
+                ) : (<div></div>)}
+                <h1>Ajude Armandinho a escolher a palavra correta!</h1>
 
-            <div className='main-card'>
-                <h2>Escute com atenção 🔊</h2>
-                <img src={currentQuestion?.imageSrc} />
-                <div className='btn-area' >
-                    {currentQuestion?.answers.map((answer, index) => (
-                        <Button key={index} action={ () => verifyResponse(answer) } shadow={true} text={answer.text} />
-                    ))}
+                <div className='main-card'>
+                    <h2>Escute com atenção 🔊</h2>
+                    <img src={currentQuestion?.imageSrc} />
+                    <div className='btn-area' >
+                        {currentQuestion?.answers.map((answer, index) => (
+                            <Button key={index} action={() => verifyResponse(answer)} shadow={true} text={answer.text} />
+                        ))}
+                    </div>
                 </div>
-            </div>
-        </main>
+            </main>
+        </div>
     )
 }

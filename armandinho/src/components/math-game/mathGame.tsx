@@ -8,6 +8,7 @@ import shuffleInPlace from '../../utils/arrayUtils'
 import type { Answer } from '../../model/GrammarQuestion'
 import { SpeakerService } from '../../services/speakerService'
 import ModalComponent from '../shared/modal/modal'
+import Header from '../Header/header'
 
 export default function MathGame() {
     const url: string = "number-game/generate";
@@ -102,23 +103,26 @@ export default function MathGame() {
 
 
     return (
-        <main className='container-math-game'>
-            {showModal ? (
-                <ModalComponent onClose={() => toggleModal()} title={modalTitle} subTitle={modalSubtitle}></ModalComponent>
-            ) : (<div></div>)}
-            <h1>Que Número é esse?</h1>
+        <div>
+            <Header />
+            <main className='container-math-game'>
+                {showModal ? (
+                    <ModalComponent onClose={() => toggleModal()} title={modalTitle} subTitle={modalSubtitle}></ModalComponent>
+                ) : (<div></div>)}
+                <h1>Que Número é esse?</h1>
 
-            <div className='main-number'>
-                <img src={hero} />
-                <h1>{currentQuestion?.number}</h1>
-                <img src={hero} />
-            </div>
+                <div className='main-number'>
+                    <img src={hero} />
+                    <h1>{currentQuestion?.number}</h1>
+                    <img src={hero} />
+                </div>
 
-            <div className='options'>
-                {currentQuestion?.answers.map((answer, index) => (
-                    <Button key={index} text={answer.text} action={() => verifyResponse(answer)} shadow={true} />
-                ))}
-            </div>
-        </main>
+                <div className='options'>
+                    {currentQuestion?.answers.map((answer, index) => (
+                        <Button key={index} text={answer.text} action={() => verifyResponse(answer)} shadow={true} />
+                    ))}
+                </div>
+            </main>
+        </div>
     )
 }

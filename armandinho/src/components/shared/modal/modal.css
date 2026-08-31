@@ -20,6 +20,7 @@
 
 .section-modal {
     width: 80%;
+    height: 80%;
     padding: 40px 25px;
     border-radius: 24px;
     display: flex;
@@ -33,7 +34,7 @@
 .section-modal h1 {
     font-family: 'Choko';
     font-weight: 500;
-    font-size: 40px;
+    font-size: 30px;
     text-align: center;
     color: #fff;
 }
@@ -41,7 +42,7 @@
 .section-modal h2 {
     font-family: 'Choko';
     font-weight: 500;
-    font-size: 30px;
+    font-size: 20px;
     text-align: center;
     color: #fff;
 }

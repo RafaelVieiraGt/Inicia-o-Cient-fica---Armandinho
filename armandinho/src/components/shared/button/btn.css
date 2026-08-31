@@ -7,7 +7,6 @@
 
 .button-area button {
     font-family: 'Choko';
-    font-size: 30px;
     font-weight: 500;
     border-radius: 28px;
     border: 0;
@@ -15,6 +14,14 @@
     background-color: #fff;
     color: #b71c1c;
     max-width: 200px;
+}
+
+.small {
+    font-size: 18px;
+}
+
+.normal {
+ font-size: 30px
 }
 
 #shadow:hover {

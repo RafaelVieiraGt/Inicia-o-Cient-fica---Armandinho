@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("memory-game")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://10.0.0.104:5173")
 public class MemoryGameController {
 
     private final MemoryGameService memoryGameService;

@@ -1,0 +1,5 @@
+@font-face {
+  /* 1. Este é o nome que VOCÊ inventa para usar no resto do seu CSS */
+  font-family: 'Choko'; 
+  src: url('/public//fonts/Choko.woff2') format('woff2');
+}

@@ -1,31 +1,44 @@
 import './memoryGame.css'
 import image from '../../assets/memoryAsset.svg'
 
+// 1. IMPORT DE IMAGENS ESTÁTICAS REMOVIDO (exceto o fundo)
 import memoryBg from '../../assets/memory/defaultMemoryCardBg.svg'
-import banana from '../../assets/memory/banana.svg'
+
 import { useState, useRef, useEffect } from 'react'
-import { type MemoryCard, type MemoryGame } from '../../model/MemoryGame'
+// 2. AJUSTE O SEU TIPO 'MemoryCard' para incluir o campo da imagem
+//    Estou assumindo que o tipo agora tem 'imageSrc: string'
+import { type MemoryCard as ApiMemoryCard, type MemoryGame } from '../../model/MemoryGame'
 import get from '../../services/apiService'
+import MemoryCardComponent from '../memory-card/memoryCardComponent'
+import ModalComponent from '../shared/modal/modal'
+import Header from '../Header/header'
+
+// 3. MAPA DE IMAGENS REMOVIDO
+
+// Tipo interno para adicionar o instanceId
+type MemoryCard = ApiMemoryCard & {
+    instanceId: number;
+};
+
 
 export default function MemoryGame() {
-    // 3. Estados do Jogo
-    const [level, setLevel] = useState<number>(1); // Nível atual
-    const [cards, setCards] = useState<MemoryCard[]>(); // Array de cards vindo da API
-    const [isLoading, setIsLoading] = useState<boolean>(true); // Controle de loading
-    const [columnCount, setColumnCount] = useState<number>(2); // Para o layout da grid
+    const [level, setLevel] = useState<number>(1);
+    const [showModal, setShowModal] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [columnCount, setColumnCount] = useState<number>(2);
+    const [cards, setCards] = useState<MemoryCard[]>([]);
+    const [flippedCards, setFlippedCards] = useState<number[]>([]);
+    const [matchedCards, setMatchedCards] = useState<string[]>([]);
 
-    // Estados da lógica do jogo
-    const [flippedCards, setFlippedCards] = useState<MemoryCard[]>(); // Guarda os ÍNDICES dos cards virados (máx 2)
-    const [matchedCards, setMatchedCards] = useState<MemoryCard[]>([]); // Guarda os 'elementName' dos pares encontrados
-    
-    // Timer para "desvirar" os cards
-    const flipTimeout = useRef(null);
+    const modalTitle = "Parabéns! Você conseguiu.";
+    const modalSubtitle = "Prepare-se para o próximo nível";
 
-    // 4. Efeito para buscar os dados da API quando o nível muda
+    const flipTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // 4. Efeito para buscar os dados da API
     useEffect(() => {
         const fetchGameData = async () => {
             setIsLoading(true);
-            // Limpa estados antigos
             setFlippedCards([]);
             setMatchedCards([]);
             if (flipTimeout.current) {
@@ -33,33 +46,28 @@ export default function MemoryGame() {
             }
 
             try {
-                const response = await get<MemoryGame>(`http://localhost:8080/memory-game/generate/level/${level}`);
-                
-                const data = await response; // Espera MemoryGameResponseDTO
+                const data = await get<MemoryGame>(`http://10.0.0.104:8080/memory-game/generate/level/${level}`);
 
-                // Damos a cada card um 'instanceId' único para usar como key no React
-                // e embaralhamos a ordem deles.
-                const processedCards = data.cards.map((card, index) => ({
-                    ...card,
-                    instanceId: index // ID único para esta "rodada"
-                }));
-                
+                const processedCards: MemoryCard[] = data.cards.map((card, index) => {
+                    return {
+                        ...card,
+                        instanceId: index
+                    };
+                });
+
                 setCards(processedCards);
-                setLevel(data.level); // Atualiza o nível (caso a API mude)
-                
-                setColumnCount(Math.ceil(data.cards.length / 2));
+                setLevel(data.level);
+                setColumnCount(columnCount + 2);
 
             } catch (error) {
                 console.error("Erro no MemoryGame:", error);
-                // Adicionar lógica para mostrar erro ao usuário aqui
             } finally {
                 setIsLoading(false);
             }
         };
 
         fetchGameData();
-        
-        // Limpa o timeout se o componente for desmontado
+
         return () => {
             if (flipTimeout.current) {
                 clearTimeout(flipTimeout.current);
@@ -67,82 +75,95 @@ export default function MemoryGame() {
         };
     }, [level]);
 
-    // 5. Efeito para checar se os cards virados formam um par
+    // 5. Efeito para checar pares (NENHUMA MUDANÇA AQUI)
+    // A lógica continua usando 'elementName' para comparar
     useEffect(() => {
-        // Se não temos 2 cards virados, não faz nada
-        if (flippedCards.length < 2) return;
+        if (cards.length === 0 || flippedCards.length < 2) return;
 
         const [firstCardIndex, secondCardIndex] = flippedCards;
         const firstCard = cards[firstCardIndex];
         const secondCard = cards[secondCardIndex];
 
-        // Se formou par (com base no 'elementName')
         if (firstCard.elementName === secondCard.elementName) {
             setMatchedCards((prev) => [...prev, firstCard.elementName]);
-            setFlippedCards([]); // Limpa os cards virados
+            setFlippedCards([]);
         } else {
-            // Se não formou par, espera 1 segundo e desvira
             flipTimeout.current = setTimeout(() => {
                 setFlippedCards([]);
             }, 1000);
         }
     }, [flippedCards, cards]);
 
-    // 6. Efeito para checar a condição de vitória (passar de nível)
     useEffect(() => {
-        if (cards.length === 0) return; // Não faz nada se os cards não carregaram
+        if (cards.length === 0) return;
 
-        // A vitória ocorre quando o número de pares encontrados
-        // é igual à metade do total de cards.
+        // A condição de vitória
         if (matchedCards.length === cards.length / 2) {
-            alert(`Nível ${level} completo! Indo para o próximo...`);
-            // Incrementa o nível, o que vai disparar o primeiro useEffect
-            // e carregar o próximo nível.
-            setLevel((prevLevel) => prevLevel + 1);
+            setTimeout(() => {
+                toggleModal()
+            }, 500);
         }
-    }, [matchedCards, cards, level]);
+    }, [matchedCards, cards]);
 
-    // 7. Lógica de clique no card
-    const handleCardClick = (cardIndex) => {
-        // Pega o card que foi clicado
-        const clickedCard = cards[cardIndex];
+    const handleCardClick = (clickedInstanceId: number) => {
+        const clickedCard = cards[clickedInstanceId];
 
-        // Impede o clique se:
-        // 1. O jogo está esperando o timeout para desvirar
-        // 2. O card clicado já é um par encontrado
-        // 3. O card clicado já está virado
-        if (flippedCards.length === 2 || 
+        if (flippedCards.length === 2 ||
             matchedCards.includes(clickedCard.elementName) ||
-            flippedCards.includes(cardIndex)
+            flippedCards.includes(clickedInstanceId)
         ) {
             return;
         }
-
-        // Adiciona o card aos "virados"
-        setFlippedCards((prev) => [...prev, cardIndex]);
+        setFlippedCards((prev) => [...prev, clickedInstanceId]);
     };
+
+    function toggleModal(): void {
+        if (showModal) {
+            setShowModal(!showModal)
+            setLevel(level + 1)
+        }
+        setShowModal(!showModal);
+    }
+
     return (
-        <main className='main-memory-game'>
-            <h1>Jogo da Memória</h1>
+        <div>
+            <Header />
+            <main className='main-memory-game'>
+                {showModal ? (
+                    <ModalComponent onClose={() => toggleModal()} title={modalTitle} subTitle={modalSubtitle}></ModalComponent>
+                ) : (<div></div>)}
+                <h1>Jogo da Memória</h1>
 
-            <div className='progress-container'>
-                <img src={image} alt='imagem ilustrativa' />
-                <h1>Nível 3</h1>
-            </div>
+                <div className='progress-container'>
+                    <img src={image} alt='imagem ilustrativa' />
+                    <h1>Nível {level}</h1>
+                </div>
 
-            {/* Mudar para ser o length do array que vir do back */}
-            <div className={`game-container cols-${columnCount}`}>
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-                <MemoryCard backImage={memoryBg} frontImage={banana} />
-            </div>
+                <div className={`game-container cols-${columnCount}`}>
+                    {isLoading ? (
+                        <p>Carregando nível...</p>
+                    ) : (
+                        cards.map((card) => {
+                            const isCardFlipped =
+                                flippedCards.includes(card.instanceId) ||
+                                matchedCards.includes(card.elementName);
 
-            <footer>
+                            return (
+                                <MemoryCardComponent
+                                    key={card.instanceId}
+                                    backImage={memoryBg}
+                                    frontImage={card.image}
+                                    isFlipped={isCardFlipped}
+                                    onClick={() => handleCardClick(card.instanceId)}
+                                />
+                            )
+                        })
+                    )}
+                </div>
 
-            </footer>
-        </main>
+                <footer>
+                </footer>
+            </main>
+        </div>
     )
 }

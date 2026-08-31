@@ -1,24 +1,28 @@
-import { useState } from 'react';
 import './memoryCard.css';
 
 interface MemoryCardProps {
-  frontImage: string; // imagem do animal
-  backImage: string;  // imagem padrão
-  onClick?: () => void;
-  isFlipped?: boolean; 
+  frontImage: string;
+  backImage: string; 
+  onClick: () => void;
+  isFlipped: boolean;
 }
 
-export default function MemoryCard({ frontImage, backImage, onClick, isFlipped = false }: MemoryCardProps) {
-  const [flipped, setFlipped] = useState(false);
+// Removido o estado local 'flipped'
+export default function MemoryCardComponent({ frontImage, backImage, onClick, isFlipped }: MemoryCardProps) {
 
+  // O handleClick agora apenas repassa o clique para o pai
   const handleClick = () => {
-    setFlipped(!flipped);
-    onClick?.();
+    // O card só deve ser clicável se não estiver virado
+    if (!isFlipped) {
+      onClick();
+    }
   };
 
   return (
     <div className="card" onClick={handleClick}>
-      <div className={`card-inner ${flipped || isFlipped ? 'flipped' : ''}`}>
+      {/* A classe 'flipped' é controlada 100% pela prop 'isFlipped' vinda do pai
+      */}
+      <div className={`card-inner ${isFlipped ? 'flipped' : ''}`}>
         <div className="card-front">
           <img src={frontImage} alt="Fruta" />
         </div>
